@@ -25,10 +25,11 @@ See [requirements.txt](./requirements.txt) and [REQUIREMENTS.md](./REQUIREMENTS.
 ## Quick Start (Termux on Android)
 
 ```bash
-git clone <your-repo-or-copy-folder> && cd agyProjects
-bash scripts/setup-termux.sh
+git clone <your-repo-url> && cd mybot
 bash scripts/start-termux.sh
 ```
+
+`start-termux.sh` automatically installs `nodejs-lts` and `ffmpeg` if missing, creates `.env` from `.env.example`, runs `npm install`, enables `termux-wake-lock`, and sets `WHATSAPP_RUST_BRIDGE_FORCE_COMPAT=1`.
 
 On first launch, follow the terminal prompt:
 1. Choose **1 (Pairing Code)**.
@@ -36,19 +37,16 @@ On first launch, follow the terminal prompt:
 3. Enter your desired **8-character alphanumeric pairing code** (e.g., `MYBOT123`), or press Enter to auto-generate one.
 4. On your phone: **WhatsApp -> Settings -> Linked Devices -> Link a Device -> Link with phone number instead** and enter the code.
 
-> **Termux Tips:**
-> - `scripts/start-termux.sh` exports `WHATSAPP_RUST_BRIDGE_FORCE_COMPAT=1` to avoid WASM SIMD crashes on Android CPUs, enables `termux-wake-lock` (if `termux-api` is installed), and auto-restarts on transient disconnects.
-> - You can also pre-fill `PAIR_PHONE` and `PAIR_CUSTOM_CODE` inside `.env` for non-interactive startup.
-
 ---
 
 ## Quick Start (Windows / Linux / macOS)
 
 ```bash
-cp .env.example .env
-npm install
-npm start
+git clone <your-repo-url> && cd mybot
+node index.js
 ```
+
+On Windows, you can also double-click `start.bat` (avoids PowerShell script execution policy prompts). `index.js` automatically creates `.env` and runs `npm install` on first launch.
 
 ---
 
@@ -59,6 +57,7 @@ npm start
 | `.tovoicesticker` | `.tvs` | Public (per mode) | Reply to (or caption) a video to convert into a voice sticker. Supports `--crop`, `--pair`, and `Pack \| Author`. |
 | `.sticker` | `.s` | Public (per mode) | Convert a replied/captioned photo, GIF, or video into a sticker (`--crop`, `Pack \| Author`). |
 | `.steal` | `.take`, `.rename` | Public (per mode) | Re-tag a replied sticker with `Pack \| Author`. |
+| `.stickerauth` | `.setsticker`, `.sauth` | Owner only | View or set the default sticker pack name and author (`Pack | Author` or `reset`). |
 | `.toviewoncet` | `.tvt` | Public (per mode) | Send a native View-Once Text message (`.tvt secret` or reply to text) and auto-delete the trigger when allowed. |
 | `.reveal` | `.vv`, `.rvo` | Owner only | Reply to a View-Once message to send it to owner DM (`--here` for current chat), or toggle `👍` auto-reveal (`on`/`off`/`emoji`/`status`). |
 | `.info` | `.botinfo`, `.status` | Public (per mode) | Show uptime, prefix, mode, memory usage, and environment details. |

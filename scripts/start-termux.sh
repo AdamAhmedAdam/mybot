@@ -1,42 +1,64 @@
 #!/usr/bin/env bash
-set -u
+set -e
+
+cd "$(dirname "$0")/.."
 
 export WHATSAPP_RUST_BRIDGE_FORCE_COMPAT=1
 
-WAKE_LOCK_ACTIVE=0
+if ! command -v node >/dev/null 2>&1 || ! command -v ffmpeg >/dev/null 2>&1; then
+  echo "[termux] Installing missing system dependencies (nodejs-lts, ffmpeg, git)..."
+  pkg update -y
+  pkg install -y nodejs-lts ffmpeg git
+fi
+
+if [ ! -f .env ] && [ -f .env.example ]; then
+  cp .env.example .env
+  echo "[termux] Created .env from .env.example"
+fi
+
+if [ ! -d node_modules ]; then
+  echo "[termux] Installing Node.js packages..."
+  npm install --no-audit --no-fund
+fi
+
 if command -v termux-wake-lock >/dev/null 2>&1; then
-  termux-wake-lock && WAKE_LOCK_ACTIVE=1
+  termux-wake-lock || true
 fi
 
 cleanup() {
-  echo ""
-  echo "Stopping WhatsApp bot..."
-  if [ "$WAKE_LOCK_ACTIVE" -eq 1 ] && command -v termux-wake-unlock >/dev/null 2>&1; then
+  if command -v termux-wake-unlock >/dev/null 2>&1; then
     termux-wake-unlock || true
   fi
-  exit 0
 }
+trap cleanup EXIT
 
-trap cleanup SIGINT SIGTERM
-
-echo "Starting WhatsApp bot (WHATSAPP_RUST_BRIDGE_FORCE_COMPAT=$WHATSAPP_RUST_BRIDGE_FORCE_COMPAT)..."
+echo "Starting WhatsApp bot (WHATSAPP_RUST_BRIDGE_FORCE_COMPAT=1)..."
+FAST_FAILS=0
 
 while true; do
+  START_TS=$(date +%s)
+  set +e
   node index.js
   EXIT_CODE=$?
+  set -e
+  END_TS=$(date +%s)
 
-  if [ "$EXIT_CODE" -eq 0 ]; then
-    echo "Bot exited cleanly (code 0)."
+  if [ "$EXIT_CODE" -eq 0 ] || [ "$EXIT_CODE" -eq 42 ]; then
+    echo "Bot stopped cleanly (code $EXIT_CODE)."
     break
-  elif [ "$EXIT_CODE" -eq 42 ]; then
-    echo "Session logged out (code 42). Delete auth_info/ and re-run to pair again."
-    break
+  fi
+
+  RUNTIME=$((END_TS - START_TS))
+  if [ "$RUNTIME" -lt 4 ]; then
+    FAST_FAILS=$((FAST_FAILS + 1))
+    if [ "$FAST_FAILS" -ge 2 ]; then
+      echo "Bot crashed immediately twice (code $EXIT_CODE). Stopping auto-restart."
+      exit "$EXIT_CODE"
+    fi
+  else
+    FAST_FAILS=0
   fi
 
   echo "Bot exited with code $EXIT_CODE. Restarting in 5 seconds..."
   sleep 5
 done
-
-if [ "$WAKE_LOCK_ACTIVE" -eq 1 ] && command -v termux-wake-unlock >/dev/null 2>&1; then
-  termux-wake-unlock || true
-fi
