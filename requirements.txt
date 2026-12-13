@@ -1,0 +1,16 @@
+# System Requirements (Install before npm install)
+# ------------------------------------------------
+# 1. Node.js >= 20.0.0 (Termux: pkg install nodejs-lts)
+# 2. FFmpeg with libwebp & libopus + ffprobe (Termux: pkg install ffmpeg)
+# 3. Git (Termux: pkg install git)
+# 4. Optional Termux API for wake-lock (Termux: pkg install termux-api)
+
+# Node.js / npm Packages (Managed via package.json)
+# ------------------------------------------------
+baileys>=7.2.1
+@hapi/boom>=10.0.1
+dotenv>=16.4.7
+node-webpmux>=3.2.1
+pino>=9.6.0
+protobufjs>=7.4.0
+qrcode-terminal>=0.12.0

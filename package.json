@@ -1,0 +1,33 @@
+{
+  "name": "wa-voice-sticker-bot",
+  "version": "1.0.0",
+  "description": "Termux-ready WhatsApp bot built with Baileys v7 featuring voice stickers (.tvs), native view-once text (.tvt), custom pairing code, and modular commands.",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "start:termux": "bash scripts/start-termux.sh",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "whatsapp-bot",
+    "baileys",
+    "voice-sticker",
+    "sound-sticker",
+    "view-once",
+    "termux"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@hapi/boom": "^10.0.1",
+    "baileys": "^7.2.1",
+    "dotenv": "^16.4.7",
+    "node-webpmux": "^3.2.1",
+    "pino": "^9.6.0",
+    "protobufjs": "^7.4.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
