@@ -20,9 +20,7 @@ test('parseStickerArgs parses --crop, --pair, and Pack | Author metadata', () =>
   const defaults = { pack: 'DefaultPack', author: 'DefaultAuthor', fallbackPair: false };
 
   assert.deepEqual(parseStickerArgs('', defaults), {
-    crop: false,
-    pair: false,
-    pack: 'DefaultPack',
+    crop: true, pair: false, pack: 'DefaultPack',
     author: 'DefaultAuthor',
   });
 

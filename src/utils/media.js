@@ -72,7 +72,7 @@ export async function withTempDir(fn) {
  */
 export function parseStickerArgs(rawText, defaults) {
   let text = String(rawText || '').trim();
-  let crop = false;
+  let crop = true;
   let pair = Boolean(defaults?.fallbackPair);
 
   const tokens = text ? text.split(/\s+/) : [];
@@ -190,7 +190,7 @@ function buildSquareFilter(crop, fps = null) {
 /**
  * Convert a static image file into a 512x512 WebP sticker buffer with EXIF metadata.
  */
-export async function imageToWebp(inputPath, { crop = false, pack, author, emojis } = {}) {
+export async function imageToWebp(inputPath, { crop = true, pack, author, emojis } = {}) {
   return withTempDir(async (dir) => {
     const outPath = path.join(dir, 'sticker.webp');
     await runBinary('ffmpeg', [
@@ -221,7 +221,7 @@ export async function imageToWebp(inputPath, { crop = false, pack, author, emoji
  */
 export async function videoToAnimatedWebp(
   inputPath,
-  { maxSec = 6, crop = false, pack, author, emojis } = {}
+  { maxSec = 6, crop = true, pack, author, emojis } = {}
 ) {
   return withTempDir(async (dir) => {
     const outPath = path.join(dir, 'animated.webp');
